@@ -1,0 +1,55 @@
+BASIC KPIs
+-- =========================
+Total Sales = SUM('Orders'[Sales])
+
+Total Profit = SUM('Orders'[Profit])
+
+Total Quantity = SUM('Orders'[Quantity])
+
+Total Orders = DISTINCTCOUNT('Orders'[Order ID])
+
+-- =========================
+-- PROFITABILITY
+-- =========================
+Profit Margin % =
+DIVIDE([Total Profit], [Total Sales], 0)
+
+-- =========================
+-- TIME ATTRIBUTES (if you need them)
+-- =========================
+Order Year = YEAR('Orders'[Order Date])
+
+Order Month = FORMAT('Orders'[Order Date], "MMM")
+
+Order Month Number = MONTH('Orders'[Order Date])
+
+-- =========================
+-- MONTHLY TREND (use in line charts)
+-- =========================
+Sales by Month =
+CALCULATE([Total Sales], ALLEXCEPT('Orders', 'Orders'[Order Month], 'Orders'[Order Month Number]))
+
+Profit by Month =
+CALCULATE([Total Profit], ALLEXCEPT('Orders', 'Orders'[Order Month], 'Orders'[Order Month Number]))
+
+-- =========================
+-- DISCOUNT ANALYSIS
+-- =========================
+Avg Discount = AVERAGE('Orders'[Discount])
+
+-- (Optional) Profit impact proxy: higher discount + low profit flag via conditional measure
+Discount Risk Flag =
+VAR d = [Avg Discount]
+RETURN
+    IF(d > 0.20, "High Risk (Discount > 20%)", "Normal")
+
+-- =========================
+-- TOP PERFORMANCE (use in table or bar)
+-- =========================
+Top 5 Sub-Category by Profit =
+TOPN(
+    5,
+    SUMMARIZE('Orders', 'Orders'[Sub-Category], "Profit", [Total Profit]),
+    [Total Profit],
+    DESC
+)
